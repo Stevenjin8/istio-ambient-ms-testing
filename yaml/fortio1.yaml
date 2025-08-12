@@ -1,0 +1,76 @@
+# Cluster config for cluster 1
+# networkstatic/fortio
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fortio-local
+  labels:
+    app: fortio-local
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fortio-local
+  template:
+    metadata:
+      labels:
+        app: fortio-local
+    spec:
+      containers:
+      - name: fortio-local
+        image: fortio/fortio
+        ports:
+        - containerPort: 8078
+        command: ["fortio", "server"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fortio-local
+  labels:
+    app: fortio-local
+spec:
+  ports:
+  - port: 8078
+    targetPort: 8078
+    protocol: TCP
+  selector:
+    app: fortio-local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fortio-global
+  labels:
+    istio.io/global: "true"
+    app: fortio-global
+spec:
+  ports:
+  - port: 8078
+    targetPort: 8078
+    protocol: TCP
+  selector:
+    app: fortio-global
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fortio-client
+  labels:
+    app: fortio-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fortio-client
+  template:
+    metadata:
+      labels:
+        app: fortio-client
+    spec:
+      containers:
+      - name: fortio-local
+        image: fortio/fortio
+        # no sleep in container
+        command: ["fortio", "server"]
+

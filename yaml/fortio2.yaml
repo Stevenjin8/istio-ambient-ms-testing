@@ -1,0 +1,39 @@
+# Cluster config for cluster 1
+# networkstatic/fortio
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fortio-global
+  labels:
+    app: fortio-global
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fortio-global
+  template:
+    metadata:
+      labels:
+        app: fortio-global
+    spec:
+      containers:
+      - name: fortio-global
+        image: fortio/fortio
+        ports:
+        - containerPort: 8078
+        command: ["fortio", "server"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fortio-global
+  labels:
+    istio.io/global: "true"
+    app: fortio-global
+spec:
+  ports:
+  - port: 8078
+    targetPort: 8078
+    protocol: TCP
+  selector:
+    app: fortio-global

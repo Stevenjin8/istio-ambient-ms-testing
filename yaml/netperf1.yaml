@@ -1,0 +1,85 @@
+# Cluster config for cluster 1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netperf-local
+  labels:
+    app: netperf-local
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netperf-local
+  template:
+    metadata:
+      labels:
+        app: netperf-local
+    spec:
+      containers:
+      - name: netperf-local
+        image: cilium/netperf
+        ports:
+        - containerPort: 12865
+          name: control
+        - containerPort: 35000
+          name: data
+        command: ["netserver", "-p", "12865", "-D"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netperf-local
+  labels:
+    app: netperf-local
+spec:
+  ports:
+  - name: control
+    port: 12865
+    protocol: TCP
+  - name: data
+    port: 35000
+    protocol: TCP
+  selector:
+    app: netperf-local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netperf-global
+  labels:
+    istio.io/global: "true"
+    app: netperf-global
+spec:
+  ports:
+  - name: control
+    port: 12865
+    targetPort: 12865
+    protocol: TCP
+  - name: data
+    port: 35000
+    targetPort: 35000
+    protocol: TCP
+  selector:
+    app: netperf-global
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netperf-client
+  labels:
+    app: netperf-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netperf-client
+  template:
+    metadata:
+      labels:
+        app: netperf-client
+    spec:
+      containers:
+      - name: netperf-client
+        image: cilium/netperf
+        ports:
+        command: ["sleep", "infinity"]

@@ -1,0 +1,39 @@
+# Cluster config for cluster 1
+# networkstatic/iperf3
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iperf-global
+  labels:
+    app: iperf-global
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: iperf-global
+  template:
+    metadata:
+      labels:
+        app: iperf-global
+    spec:
+      containers:
+      - name: iperf-global
+        image: networkstatic/iperf3
+        ports:
+        - containerPort: 5201
+        command: ["iperf3", "-s"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iperf-global
+  labels:
+    istio.io/global: "true"
+    app: iperf-global
+spec:
+  ports:
+  - port: 5201
+    targetPort: 5201
+    protocol: TCP
+  selector:
+    app: iperf-global

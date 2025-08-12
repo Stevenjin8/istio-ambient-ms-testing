@@ -1,0 +1,24 @@
+apiVersion: insall.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  profile: ambient
+  components:
+    pilot:
+      k8s:
+        env:
+          - name: AMBIENT_ENABLE_MULTI_NETWORK
+            value: "true"
+  meshConfig:
+    accessLogFile: /dev/stdout
+    defaultConfig:
+      proxyMetadata:
+        ISTIO_DEBUG: "true"
+      logLevel: debug
+  values:
+    global:
+      meshID: mesh1
+      hub: gcr.io/istio-testing
+      tag: 1.27-dev
+      multiCluster:
+        clusterName: cluster1
+      network: network1

@@ -1,0 +1,47 @@
+# Cluster config for cluster 1
+# networkstatic/netperf3
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netperf-global
+  labels:
+    app: netperf-global
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netperf-global
+  template:
+    metadata:
+      labels:
+        app: netperf-global
+    spec:
+      containers:
+      - name: netperf-global
+        image: cilium/netperf
+        ports:
+        - containerPort: 12865
+          name: control
+        - containerPort: 35000
+          name: data
+        command: ["netserver", "-p", "12865", "-D"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netperf-global
+  labels:
+    istio.io/global: "true"
+    app: netperf-global
+spec:
+  ports:
+  - name: control
+    port: 12865
+    targetPort: 12865
+    protocol: TCP
+  - name: data
+    port: 35000
+    targetPort: 35000
+    protocol: TCP
+  selector:
+    app: netperf-global
