@@ -8,7 +8,7 @@ from typing import Dict, List
 import matplotlib.pyplot as plt
 import numpy as np
 
-CRR_FILE_GLOB = "**/*TCP_CRR"
+CRR_FILE_GLOB = "data/*TCP_CRR"
 KEYS = ["P50_LATENCY", "P90_LATENCY", "P99_LATENCY"]
 KEY_LABELS = ["P50", "P90", "P99"]
 
@@ -74,11 +74,11 @@ def main() -> None:
 
     plt.xticks(x, KEY_LABELS)
     plt.ylabel("Latency (ms)")
-    plt.title("TCP_CRR Latencies")
+    plt.title("TCP Connection Latencies")
     plt.grid(axis="y", linestyle=":", alpha=0.4)
     plt.legend(title="Source")
     plt.tight_layout()
-    out = Path("crr_latency_bar.png")
+    out = Path("png/crr_latency_bar.png")
     plt.savefig(out, dpi=200)
     print(f"Saved plot to {out}")
 

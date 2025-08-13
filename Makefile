@@ -34,7 +34,7 @@ CTX_CLUSTER2 ?= "kind-cluster2"
 	touch .cluster2-cacerts.done
 
 cluster1: .cluster1-cacerts.done .kind-cloud-provider.done
-	kind create cluster --name $(CLUSTER1) 
+	# kind create cluster --name $(CLUSTER1) 
 	kubectl config use-context $(CTX_CLUSTER1)
 	kubectl create namespace istio-system
 	kubectl create secret generic cacerts -n istio-system \
@@ -44,7 +44,7 @@ cluster1: .cluster1-cacerts.done .kind-cloud-provider.done
 		--from-file certs/cluster1/cert-chain.pem
 
 cluster2: .cluster2-cacerts.done .kind-cloud-provider.done
-	kind create cluster --name $(CLUSTER2) 
+	# kind create cluster --name $(CLUSTER2) 
 	kubectl config use-context $(CTX_CLUSTER2)
 	kubectl create namespace istio-system
 	kubectl create secret generic cacerts -n istio-system \
@@ -147,3 +147,16 @@ run-latency:
 	$(MAKE) data/netperf-global.TCP_RR
 	$(MAKE) data/netperf-global.TCP_RR
 	$(MAKE) data/netperf-global.TCP_CRR
+
+data: run-throughput run-latency
+
+png/crr_latency_bar.png: scripts/plot_crr.py
+	python scripts/plot_crr.py
+
+png/rr_latency_bar.png: scripts/plot_rr.py
+	python scripts/plot_rr.py
+
+png/iperf_throughput.png: scripts/plot_benchmarks.py
+	python scripts/plot_benchmarks.py
+
+png: png/iperf_throughput.png png/rr_latency_bar.png png/crr_latency_bar.png

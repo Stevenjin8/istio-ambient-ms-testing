@@ -14,7 +14,7 @@ def main() -> None:
 
     for scope, out in (("local", local_bps), ("global", global_bps)):
         for s in streams:
-            path = Path(f"iperf-{scope}.{s}.json")
+            path = Path(f"data/iperf-{scope}.{s}.json")
             if not path.exists():
                 raise FileNotFoundError(f"Missing required file: {path}")
             text = path.read_text(encoding="utf-8")
@@ -48,7 +48,7 @@ def main() -> None:
     plt.title("Throughput vs Streams")
     plt.ylim(bottom=0)
     plt.legend()
-    plt.savefig("iperf_throughput.png")
+    plt.savefig("png/iperf_throughput.png")
 
 
 if __name__ == "__main__":
