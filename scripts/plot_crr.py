@@ -64,19 +64,30 @@ def main() -> None:
     width = min(0.8 / n_series, 0.35)
     offset = (n_series - 1) * width / 2
 
-    plt.figure(figsize=(max(6, n_groups * 2.5), 4.5))
+    plt.figure(figsize=(8, 5), dpi=200)
+    palette = {"global": "tab:blue", "local": "tab:orange"}
 
-    for i, (label, vals) in enumerate(zip(series_labels, series_values)):
-        bars = plt.bar(x + i * width - offset, vals, width=width, label=label)
+    for i, (series_label, vals) in enumerate(zip(series_labels, series_values)):
+        label_lower = series_label.lower()
+        display_label = "cross-cluster" if label_lower == "global" else ("local" if label_lower == "local" else series_label)
+        bars = plt.bar(
+            x + i * width - offset,
+            vals,
+            width=width,
+            label=display_label,
+            color=palette.get(label_lower),
+        )
         for bar, v in zip(bars, vals):
             plt.text(bar.get_x() + bar.get_width() / 2, bar.get_height(), f"{v:.2f}",
                      ha="center", va="bottom", fontsize=8)
 
-    plt.xticks(x, KEY_LABELS)
-    plt.ylabel("Latency (ms)")
-    plt.title("TCP Connection Latencies")
-    plt.grid(axis="y", linestyle=":", alpha=0.4)
-    plt.legend(title="Source")
+    plt.xticks(x, KEY_LABELS, fontsize=10)
+    plt.ylabel("Latency (ms)", fontsize=12)
+    plt.title("TCP CRR: Connect + Request-Response Latency", fontsize=14)
+    ax = plt.gca()
+    ax.set_axisbelow(True)
+    ax.grid(True, linestyle=":", alpha=0.4)
+    plt.legend(loc="upper right", fontsize=10)
     plt.tight_layout()
     out = Path("png/crr_latency_bar.png")
     plt.savefig(out, dpi=200)

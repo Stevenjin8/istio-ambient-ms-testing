@@ -40,15 +40,23 @@ def main() -> None:
 
     # Plot with seaborn
     sns.set_theme()
-    plt.figure()
-    sns.lineplot(x=streams, y=local_gbps, label="local")
-    sns.lineplot(x=streams, y=global_gbps, label="global")
-    plt.xlabel("streams")
-    plt.ylabel("throughput (GBps)")
-    plt.title("Throughput vs Streams")
+    plt.figure(figsize=(8, 5), dpi=200)
+    palette = {"global": "tab:blue", "local": "tab:orange"}
+    # Plot in the same order as bar charts (global first), with fixed colors
+    sns.lineplot(x=streams, y=global_gbps, label="cross-cluster", marker="s", markersize=6, color=palette["global"])
+    sns.lineplot(x=streams, y=local_gbps, label="local", marker="o", markersize=6, color=palette["local"])
+    plt.xlabel("Streams", fontsize=12)
+    plt.ylabel("Throughput (GB/s)", fontsize=12)
+    plt.title("TCP Throughput vs. Parallel Streams", fontsize=14)
+    plt.xscale("log", base=2)
+    plt.xticks(streams, [str(s) for s in streams], fontsize=10)
+    plt.yticks(fontsize=10)
     plt.ylim(bottom=0)
-    plt.legend()
-    plt.savefig("png/iperf_throughput.png")
+    plt.grid(True, linestyle=":", alpha=0.4)
+    plt.legend(loc="upper right", fontsize=10)
+    plt.tight_layout()
+    plt.subplots_adjust(bottom=0.16)
+    plt.savefig("png/iperf_throughput.png", dpi=200)
 
 
 if __name__ == "__main__":
